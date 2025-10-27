@@ -4,6 +4,7 @@ import com.example.demowebflux.dto.request.CreateOrderRequest;
 import com.example.demowebflux.dto.response.CreateOrderResponse;
 import com.example.demowebflux.dto.response.OrderProductResponse;
 import com.example.demowebflux.exception.CustomErrorException;
+import com.example.demowebflux.exception.NotFoundException;
 import com.example.demowebflux.model.Customer;
 import com.example.demowebflux.model.Order;
 import com.example.demowebflux.model.Product;
@@ -63,7 +64,8 @@ public class OrderServiceImpl implements OrderService {
                     Customer customer = tuple.getT1().getT2();
                     Product product = tuple.getT2();
                     return ResponseEntity.ok(OrderProductResponse.from(order, customer, product));
-                });
+                })
+                .switchIfEmpty(Mono.error(new NotFoundException("Order not found.")));
     }
 
     private Mono<Boolean> checkOrderExists(String customerId, String productId) {
